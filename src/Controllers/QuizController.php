@@ -190,7 +190,32 @@ class QuizController extends Controller
 
         $quiz['questions'] = $cerrado ? [] : $this->sortearPreguntas($quiz, (int) $user['id']);
 
+        // Resumen del mejor intento para la pantalla de examen cerrado: la
+        // nota, cuántas contestó y cuántas acertó. Los intentos antiguos
+        // guardan la nota pero no las respuestas; entonces no se inventa
+        // cuántas contestó y los aciertos se calculan desde la nota.
+        $resumen = null;
+        if ($cerrado && $bestAttempt) {
+            $detalle    = $this->quizModel->getAttemptWithAnswers((int) $bestAttempt['id']);
+            $respuestas = is_array($detalle['answers'] ?? null) ? $detalle['answers'] : [];
+            $sinDetalle = count($respuestas) === 0;
+            $nota       = (float) $bestAttempt['score'];
+            $fecha      = !empty($bestAttempt['completed_at']) ? strtotime((string) $bestAttempt['completed_at']) : false;
+
+            $resumen = [
+                'nota'        => $nota,
+                'total'       => $totalPreguntas,
+                'sinDetalle'  => $sinDetalle,
+                'contestadas' => $sinDetalle ? null : count($respuestas),
+                'correctas'   => $sinDetalle
+                    ? (int) round($nota / 100 * $totalPreguntas)
+                    : count(array_filter($respuestas, fn($a) => !empty($a['is_correct']))),
+                'fecha'       => $fecha ?: null,
+            ];
+        }
+
         $this->view('quizzes.show', [
+            'resumen'        => $resumen,
             'totalPreguntas' => $totalPreguntas,
             'title'       => $quiz['title'],
             'layout'      => 'main',

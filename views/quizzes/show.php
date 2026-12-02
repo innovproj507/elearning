@@ -103,6 +103,38 @@ $timeLimit = (int)($quiz['time_limit'] ?? 0);
                 ? __('quizzes.show.no_attempts_help', ['total' => (int) ($intentos['limite'] ?? 0)])
                 : __('quizzes.show.locked_help') ?>
         </p>
+        <?php if (!empty($resumen)): ?>
+        <?php
+        $okNota  = $resumen['nota'] >= (float) $quiz['pass_percentage'];
+        $notaFmt = rtrim(rtrim(number_format($resumen['nota'], 2, '.', ''), '0'), '.');
+        ?>
+        <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto mb-3 text-left">
+            <div class="bg-white rounded-2xl border border-gray-100 p-4 text-center">
+                <p class="text-3xl font-black <?= $okNota ? 'text-emerald-600' : 'text-rose-600' ?>"><?= $notaFmt ?>%</p>
+                <p class="text-xs text-gray-400 font-bold uppercase tracking-wide mt-1"><?= __('quizzes.show.summary_score') ?></p>
+            </div>
+            <div class="bg-white rounded-2xl border border-gray-100 p-4 text-center">
+                <p class="text-3xl font-black text-navy">
+                    <?= $resumen['contestadas'] === null ? '—' : (int) $resumen['contestadas'] ?><span class="text-base text-gray-400 font-bold"> / <?= (int) $resumen['total'] ?></span>
+                </p>
+                <p class="text-xs text-gray-400 font-bold uppercase tracking-wide mt-1"><?= __('quizzes.show.summary_answered') ?></p>
+            </div>
+            <div class="bg-white rounded-2xl border border-gray-100 p-4 text-center">
+                <p class="text-3xl font-black text-navy"><?= (int) $resumen['correctas'] ?><span class="text-base text-gray-400 font-bold"> / <?= (int) $resumen['total'] ?></span></p>
+                <p class="text-xs text-gray-400 font-bold uppercase tracking-wide mt-1"><?= __('quizzes.show.summary_correct') ?></p>
+            </div>
+        </div>
+        <p class="text-xs text-gray-400 font-semibold mb-5">
+            <?php if ($resumen['fecha']): ?><?= __('quizzes.show.summary_date', ['date' => date('d/m/Y H:i', $resumen['fecha'])]) ?> · <?php endif; ?>
+            <?= __('quizzes.show.summary_attempts', ['n' => (int) ($intentos['realizados'] ?? 0)]) ?>
+        </p>
+        <?php if ($resumen['sinDetalle']): ?>
+        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-4 py-2 max-w-xl mx-auto mb-5">
+            <?= __('quizzes.show.summary_no_detail') ?>
+        </p>
+        <?php endif; ?>
+        <?php endif; ?>
+
         <div class="flex flex-wrap items-center justify-center gap-3">
             <?php if ($bestAttempt): /* sin intento no hay resultado que enseñar */ ?>
             <a href="/cursos/<?= $course['id'] ?>/quizzes/<?= $quiz['id'] ?>/resultados?attempt=<?= (int) $bestAttempt['id'] ?>"
