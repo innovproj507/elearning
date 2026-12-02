@@ -1,5 +1,5 @@
 <?php
-$total     = count($quiz['questions']);
+$total     = $totalPreguntas ?? count($quiz['questions']);
 $timeLimit = (int)($quiz['time_limit'] ?? 0);
 ?>
 <style>

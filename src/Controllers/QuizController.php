@@ -180,9 +180,18 @@ class QuizController extends Controller
             $this->redirect('/cursos/' . $course['slug']);
         }
 
+        // Cuántas preguntas tiene el examen, para el rótulo. Se cuenta ANTES
+        // de vaciar la lista de un examen cerrado: la pantalla de «ya lo
+        // aprobaste» leía el total de la lista vacía y decía «0 preguntas»
+        // de un examen que sí las tiene.
+        $porIntento = (int) ($quiz['questions_per_attempt'] ?? 0);
+        $enBanco    = count($quiz['questions'] ?? []);
+        $totalPreguntas = ($porIntento > 0 && $porIntento < $enBanco) ? $porIntento : $enBanco;
+
         $quiz['questions'] = $cerrado ? [] : $this->sortearPreguntas($quiz, (int) $user['id']);
 
         $this->view('quizzes.show', [
+            'totalPreguntas' => $totalPreguntas,
             'title'       => $quiz['title'],
             'layout'      => 'main',
             'course'      => $course,
